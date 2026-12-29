@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>سيب نيرس بلس</title>
+<meta name="claude:search" content="عيّنة لعبة ركض ثلاثية الأبعاد في ممر مستشفى بهوية Nurse Plus. يختار اللاعب ممرضًا أو ممرضة بالزي الطبي، ويركض في ثلاثة مسارات ويقفز ويتزحلق ويجمع علامات الزائد، ثم يدخل مسار الإجابة الصحيحة. لعبة ركض لا نهائي، hospital endless runner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Montserrat:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#1a0f2e;--paper:#f6f6ee;--sky:#cfe2fb;--pink:#ff6aa9;--apri:#f0904f;--yel:#ffb21a;--line:linear-gradient(90deg,#e58f57,#2a5c9e)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:16px/1.5 Alexandria,Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.pane{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));transition:opacity .35s;pointer-events:none}
+.pane>*{pointer-events:auto}.off{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}.off *{pointer-events:none!important}
+#load{align-items:center;justify-content:center;gap:28px;background:var(--ink);z-index:9}
+#load img{width:min(62vw,280px)}.track{width:min(62vw,280px);height:10px;border-radius:9px;background:#33244f;overflow:hidden}
+.track i{display:block;height:100%;width:4%;border-radius:9px;background:var(--line);transition:width .4s}
+#menu{justify-content:space-between;align-items:center;background:linear-gradient(#1a0f2ed9,#1a0f2e00 26%,#1a0f2e00 62%,#1a0f2ef2 88%)}
+#menu img{width:min(46vw,220px);margin-top:6px}
+.low{width:min(100%,420px);display:grid;gap:14px;text-align:center}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{border-radius:16px;background:#2c1d4acc;font-weight:600;border:2px solid #ffffff22;transition:transform .15s,background .2s}
+.pick button[aria-pressed=true]{background:var(--sky);color:var(--ink);border-color:var(--sky)}
+.go{border-radius:18px;background:var(--apri);color:var(--ink);font-weight:800;font-size:20px;min-height:60px;transition:transform .15s}
+button:active{transform:scale(.97)}
+.tip{font-size:14px;color:#e4def0}
+#hud{justify-content:flex-start;gap:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:620px;margin:0 auto;gap:10px}
+.chip{background:#1a0f2ed9;border-radius:999px;padding:6px 16px;font-weight:700;display:flex;gap:9px;align-items:center;min-height:44px;font-variant-numeric:tabular-nums;direction:ltr;font-family:Montserrat,Alexandria,sans-serif}
+.chip svg{width:20px;height:20px}.hp svg{transition:opacity .3s,transform .3s}.hp .x{opacity:.22;transform:scale(.8)}
+#q{direction:ltr;font-family:Montserrat,sans-serif;background:#1a0f2ef2;border-radius:20px;padding:16px 18px;width:100%;max-width:520px;margin:0 auto;transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .25s;transform:translateY(-30px);opacity:0;pointer-events:none}
+#q.on{transform:none;opacity:1}#q b{display:block;font-size:18px;line-height:1.35;font-weight:700}
+#q ol{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#q li{background:#33244f;border-radius:12px;padding:9px 8px;font-size:14px;line-height:1.3;font-weight:600;text-align:center}#q li i{font-style:normal;display:block;font-weight:800;color:var(--apri);font-size:15px}
+#q li.on{background:var(--sky);color:var(--ink)}#q li.on i{color:var(--ink)}#q li.ok{background:var(--yel);color:var(--ink)}#q li.no{background:var(--pink);color:var(--ink)}#q li.ok i,#q li.no i{color:var(--ink)}
+#say{position:fixed;inset-inline:16px;bottom:calc(9% + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:440px;text-align:center;background:var(--ink);border-radius:16px;padding:12px 20px;font-weight:600;transition:.25s;opacity:0;transform:translateY(16px);pointer-events:none}#say.on{opacity:1;transform:none}
+#end{background:var(--yel);color:var(--ink);align-items:center;justify-content:center;gap:14px;text-align:center}
+#end svg{width:min(52vw,230px)}#end h1{font-size:34px;line-height:1.15;font-weight:800}#end p{font-size:18px;font-weight:600}
+#end .go{background:var(--ink);color:var(--paper);width:min(100%,340px);margin-top:12px}#end .alt{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #ff6aa9;opacity:0;transition:opacity .5s}
+@media(min-aspect-ratio:1/1){#menu{padding-bottom:26px}.low{width:420px}}
+</style></head><body>
+<canvas id="cv" aria-label="لعبة الركض في ممر المستشفى"></canvas><div id="hurt"></div>
+<section class="pane off" id="hud"><div class="bar"><span class="chip hp" id="hp" aria-label="المحاولات"></span><span class="chip"><b id="dist">0 m</b></span><span class="chip"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="#f0904f" stroke-width="6" stroke-linecap="round"/></svg><b id="coins">0</b></span><button class="chip" id="mute" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f6ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9a4 4 0 0 1 0 6"/></svg></button></div><div id="q" role="status"></div></section>
+<div id="say" role="status"></div>
+<section class="pane off" id="menu"><img src="logo.webp" alt="Nurse Plus"><div class="low"><div class="pick"><button id="pw" aria-pressed="true">الممرضة</button><button id="pm" aria-pressed="false">الممرض</button></div><button class="go" id="go">ابدأ المناوبة</button><p class="tip">اسحب يمينًا ويسارًا لتغيير المسار، وللأعلى للقفز، وللأسفل للتزحلق</p></div></section>
+<section class="pane off" id="end"><svg viewBox="0 0 200 110" fill="none" stroke="#1a0f2e" stroke-width="15" stroke-linecap="round"><path d="M2 42h26c12 0 14 6 16 16 5 24 28 38 56 38s51-14 56-38c2-10 4-16 16-16h26"/><circle cx="76" cy="28" r="9" fill="#1a0f2e" stroke="none"/><circle cx="124" cy="28" r="9" fill="#1a0f2e" stroke="none"/></svg><h1>انتهت المناوبة</h1><p id="res"></p><button class="go" id="again">مناوبة ثانية</button><button class="alt" id="back">غيّر الشخصية</button></section>
+<section class="pane" id="load"><img src="logo.webp" alt="Nurse Plus"><div class="track"><i id="pb"></i></div></section>
+<script type="module" src="game.js"></script>
+</body></html>
