@@ -1,11 +1,13 @@
 {
-const $ = id => document.getElementById(id), T = THREE, B = window.BANK, L = 2, LET = ['أ', 'ب', 'ج'], LC = ['#1d8a91', '#ffc93c', '#c94f7c'];
+const $ = id => document.getElementById(id), T = THREE, BANKS = window.BANKS, L = 2, LET = ['أ', 'ب', 'ج'], LC = ['#1d8a91', '#ffc93c', '#c94f7c'];
 // وقت السؤال: الركض يهدأ والممر يخلو، والبوابة تصل مع نهاية العداد
 const TIME = 30, SLOW = 3;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
-const KEY = 'runquiz:' + B.id;
-let save = { ok: {}, best: 0 }; try { save = JSON.parse(localStorage[KEY]) || save; } catch (e) { }
+// المادة المختارة: من الرابط (#اسم-البنك)، ثم آخر اختيار، ثم أول مادة. لكل مادة تقدّم محفوظ وحده.
+let B, KEY, save;
+const subject = b => { B = b; KEY = 'runquiz:' + B.id; save = { ok: {}, best: 0 }; try { save = JSON.parse(localStorage[KEY]) || save; } catch (e) { } try { localStorage.rqBank = B.id; } catch (e) { } };
+{ let id = location.hash.slice(1); if (!BANKS.some(b => b.id == id)) try { id = localStorage.rqBank; } catch (e) { } subject(BANKS.find(b => b.id == id) || BANKS[0]); }
 const store = () => { try { localStorage[KEY] = JSON.stringify(save); } catch (e) { } };
 
 /* ---------- المشهد ---------- */
@@ -166,7 +168,8 @@ const show = id => { for (const s of ['menu', 'why', 'stop', 'over']) $(s).hidde
 function hud() { [...$('gap').querySelectorAll('i')].forEach((e, i) => e.className = i < gap ? 'on' : ''); $('gap').className = gap < 2 ? 'low' : ''; $('prog').textContent = `${done} من ${total}`; $('score').textContent = score; }
 let tt; const toast = s => { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 800); };
 function menu() {
-  mode = 'menu'; turn = 0; clear(); show('menu'); $('ask').hidden = true; $('ttl').textContent = `${B.title}، ${B.questions.length} سؤالًا`;
+  mode = 'menu'; turn = 0; clear(); show('menu'); $('ask').hidden = true; $('ttl').textContent = `${B.questions.length} سؤالًا في ${B.title}`;
+  $('subj').replaceChildren(...BANKS.map(k => { const b = document.createElement('button'); b.textContent = k.title; b.setAttribute('aria-pressed', k == B); b.onclick = () => { subject(k); topic = -1; menu(); }; return b; }));
   const n = i => B.questions.filter((q, k) => (i < 0 || q.t == i) && save.ok[k]).length + '/' + B.questions.filter(q => i < 0 || q.t == i).length;
   $('topics').replaceChildren(...[-1, ...B.topics.keys()].map(i => { const b = document.createElement('button'); b.textContent = `${i < 0 ? 'الكل' : B.topics[i]} ${n(i)}`; b.setAttribute('aria-pressed', i == topic); b.onclick = () => { topic = i; menu(); }; return b; }));
   $('pace').replaceChildren(...[[true, 'أسئلة أكثر'], [false, 'جري أكثر']].map(([f, s]) => { const b = document.createElement('button'); b.textContent = s; b.setAttribute('aria-pressed', f == focus); b.onclick = () => { focus = f; menu(); }; return b; }));

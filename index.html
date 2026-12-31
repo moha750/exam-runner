@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>اهرب من الورقة</title>
-<meta name="description" content="لعبة مراجعة: اهرب من ورقة الاختبار في ممر الجامعة وجاوب عن 45 سؤالًا.">
+<meta name="description" content="لعبة مراجعة: اهرب من ورقة الاختبار في ممر الجامعة وجاوب عن أسئلة المادة.">
 <meta property="og:title" content="اهرب من الورقة">
-<meta property="og:description" content="اهرب من ورقة الاختبار في ممر الجامعة، وجاوب عن 45 سؤالًا في الفيلم الوثائقي.">
+<meta property="og:description" content="اهرب من ورقة الاختبار في ممر الجامعة، وراجع فنون الدعاية والإعلان أو الفيلم الوثائقي.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap">
 <style>
@@ -59,6 +59,8 @@ h1,h2{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;line-height:1.
 .tp div{height:8px;background:var(--mist);border-radius:4px;overflow:hidden}.tp i{display:block;height:100%;background:var(--ok)}
 #toast{position:fixed;top:42%;inset-inline:0;text-align:center;z-index:2;font:400 48px/1 Lalezar;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
+#go{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 8px var(--paper)}
+@media(max-width:380px){.chips button{padding:6px 11px;font-size:14px}}
 @media(max-width:480px){#hud{gap:6px;padding:8px}#hud>div{padding:6px 9px;font-size:14px}#gap span{display:none}}
 </style></head><body>
 <canvas id="cv" aria-label="مطاردة في ممر الجامعة"></canvas>
@@ -72,14 +74,16 @@ h1,h2{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;line-height:1.
   <div id="row"><b id="sec" role="timer" aria-label="الثواني المتبقية">30</b><div id="bar"><i></i></div><button id="rush">تأكيد الإجابة</button></div></div>
 <div id="toast" aria-live="polite"></div>
 <section id="menu" class="scr"><div><h1>اهرب من الورقة</h1><p class="sub" id="ttl"></p></div>
-  <div class="card"><p class="lab">الموضوع</p><div class="chips" id="topics"></div>
+  <div class="card"><p class="lab">المادة</p><div class="chips" id="subj"></div>
+  <p class="lab">الموضوع</p><div class="chips" id="topics"></div>
   <p class="lab">الإيقاع</p><div class="chips" id="pace"></div>
   <button class="main" id="go" style="width:100%">ابدأ الهروب</button>
-  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. ومن الكمبيوتر استخدم الأسهم. عند السؤال يهدأ الجري ويخلو الممر، ومعك 30 ثانية لتختار مسار إجابتك.</p></div></section>
+  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. ومن الكمبيوتر استخدم الأسهم. عند السؤال يهدأ الجري، ومعك 30 ثانية لتختار مسار إجابتك.</p></div></section>
 <section id="why" class="scr" hidden><div class="card"><h2 id="wh"></h2><p id="wq" dir="auto" style="margin:0"></p><div class="ans" id="wa" dir="auto"></div><p id="wy" dir="auto" style="margin:0"></p><div class="acts"><button class="main" id="cont">أكمل الجري</button></div></div></section>
 <section id="stop" class="scr" hidden><div class="card"><h2>توقف مؤقت</h2><div class="acts"><button class="main" id="res">أكمل</button><button class="alt" id="quit">القائمة</button></div></div></section>
 <section id="over" class="scr" hidden><div class="card"><h2 id="oh"></h2><p id="os" style="margin:0 0 8px"></p><div id="ot"></div><ul id="ol"></ul><div class="acts"><button class="main" id="again"></button><button class="alt" id="home">القائمة</button></div></div></section>
 <script src="three.min.js"></script>
-<script src="questions.js"></script>
-<script src="game.js"></script>
+<script src="questions-propaganda.js?v=2"></script>
+<script src="questions.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body></html>
