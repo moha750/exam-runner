@@ -1,12 +1,12 @@
 /* اللعبة: الجولة والأسئلة والقلوب والشاشات. الشكل في look/look.js، والأسئلة في ملفات questions*.js */
-import {createLook} from './look/look.js?v=4';
+import {createLook} from './look/look.js?v=5';
 const $=id=>document.getElementById(id),BANKS=window.BANKS,LET=['أ','ب','ج'],LC=['#1d8a91','#ffc93c','#c94f7c'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const TIME=30,SLOW=3,HEARTS=3,JUMP=.69,SLIDE=.78,BACK=3; // مدة السؤال، سرعة الجري أثناءه، القلوب، القفزة، الانزلاق، وبعد كم سؤال يرجع الخطأ
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e;};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mem=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v;}catch{}};
 /* كلام الورقة */
-const SAY={near:['قربت منك!','ما ذاكرت هذي؟','سجّلتها عليك'],last:['باقي لك قلب واحد!','جهّز قلمك'],lose:['نشوفك الدور الثاني','قلت لك ذاكر!','موعدنا الترم الجاي'],win:['غلبتني هالمرة','ذاكرت من وراي؟','طيب، أشوفك بالفاينل']};
+const SAY={near:['قربت منك!','ما ذاكرت هذي؟','سجّلتها عليك'],last:['باقي لك قلب واحد!','جهّز قلمك'],lose:['نشوفك الترم الثاني','قلت لك ذاكر!','موعدنا الترم الجاي'],win:['غلبتني هالمرة','ذاكرت من وراي؟','طيب، أشوفك بالفاينل']};
 /* المادة المختارة: من الرابط (#اسم-البنك)، ثم آخر اختيار، ثم أول مادة. لكل مادة تقدّم محفوظ وحده */
 let B,KEY,save;const subject=b=>{B=b;KEY='runquiz:'+B.id;save={ok:{},best:0};try{save=JSON.parse(localStorage[KEY])||save;}catch{}mem('rqBank',B.id);};
 {let id=location.hash.slice(1);if(!BANKS.some(b=>b.id==id))id=mem('rqBank');subject(BANKS.find(b=>b.id==id)||BANKS[0]);}
@@ -34,13 +34,13 @@ function labels(){const all=B.questions.filter(q=>topic<0||q.t==topic).length,ok
   $('ttl').textContent=topic<0?B.title:B.topics[topic];$('tsub').textContent=ok?`أتقنت ${ok} من ${all}`:`${all} سؤالًا`;
   chips('subj',BANKS.map(b=>[b,b.title]),B,b=>{subject(b);topic=-1;});chips('topics',[-1,...B.topics.keys()].map(i=>[i,`${i<0?'الكل':B.topics[i]} ${n(i)}`]),topic,i=>topic=i);chips('pace',[[true,'أسئلة أكثر'],[false,'جري أكثر']],focus,f=>{focus=f;mem('rqPace',f?'ask':'run');});
   for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.w==who);$('mute').textContent=mute?'شغّل الصوت':'اكتم الصوت';$('mute').setAttribute('aria-pressed',mute);}
-function menu(){mode='menu';G.over='';L.reset();clear();$('ask').hidden=true;$('stamp').hidden=true;labels();show('menu');}
+function menu(){mode='menu';G.over='';L.reset();clear();$('ask').hidden=true;labels();show('menu');}
 function clear(){for(const o of G.items)o.free();G.items=[];for(const f of G.fly)f.o.free();G.fly=[];gate.g.visible=false;}
 function start(list){queue=shuffle(list||[...B.questions.keys()].filter(i=>topic<0||B.questions[i].t==topic));if(!list)queue.sort((a,b)=>(save.ok[a]||0)-(save.ok[b]||0));total=queue.length;done=first=0;missed=new Map();seen=new Set();tstat={};G.pens=G.score=0;go();}
-function go(){clear();L.reset();Object.assign(G,{x:0,z:0,lane:0,y:0,vy:0,air:0,slide:0,sp:5,act:'run',hp:HEARTS,inv:0,combo:0,run:0,next:-34,over:'',jeer:0,stop:null,dist:0});mode='run';$('stamp').hidden=true;$('ask').hidden=true;show('');hud();}
+function go(){clear();L.reset();Object.assign(G,{x:0,z:0,lane:0,y:0,vy:0,air:0,slide:0,sp:5,act:'run',hp:HEARTS,inv:0,combo:0,run:0,next:-34,over:'',jeer:0,stop:null,dist:0});mode='run';$('ask').hidden=true;show('');hud();}
 
 /* ---------- العوائق ---------- */
-const put=(k,lane,z,y=0)=>{const o=L.spawn(k);o.x=lane*L.LANE;o.y=y;o.z=z;o.lane=lane;o.dead=o.got=0;o.ry=k=='desk'?rnd(-.12,.12):k=='books'?rnd(-.1,.1):0;G.items.push(o);return o;};
+const put=(k,lane,z,y=0)=>{const o=L.spawn(k);o.fly=0;o.x=lane*L.LANE;o.y=y;o.z=z;o.lane=lane;o.dead=o.got=0;o.ry=k=='desk'?rnd(-.12,.12):k=='books'?rnd(-.1,.1):0;G.items.push(o);return o;};
 function spawn(){const a=shuffle([-1,0,1]),hard=Math.min(1,G.dist/900),jump=()=>pick(['desk','books','high']);
   const k=[Math.random()<.32?jump():'',Math.random()<.55+hard*.3?pick(['desk','books','high','cart','cart']):'',Math.random()<.45+hard*.2?pick(['cart','desk','high','books']):''];
   k.forEach((n,i)=>{if(n){put(n,a[i],G.next);if(n=='cart'&&Math.random()<.45)put('cart',a[i],G.next-1.6);}});
@@ -79,9 +79,9 @@ function answer(){const i=1-G.lane,q=B.questions[cur],ok=order[i]===q.a,right=or
       $('wh').textContent=G.hp==1?'باقي لك قلب واحد':'الورقة اقتربت منك';$('wq').textContent=q.q;$('wa').textContent=q.o[q.a];$('wy').textContent=q.why||'';}}
   store();}
 function lose(){G.hp--;G.combo=0;hud('lost');$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');buzz(60);if(G.hp<=0)finish('caught');}
-function hurt(o){G.inv=1.6;snd.hit();G.act='hit';G.hitT=.4;if(o){G.items.splice(G.items.indexOf(o),1);G.fly.push({o,vx:(o.x-G.x||rnd(-1,1))*1.2+rnd(-1,1),vy:4.2,vz:-G.sp-2.5,w:rnd(-5,5),t:0});}lose();}
-function finish(how){G.over=how;G.t=0;G.act=how;mode='over';$('ask').hidden=true;$('toast').classList.remove('on');gate.g.visible=false;for(const o of G.items)o.free();G.items=[];L.say(pick(how=='win'?SAY.win:SAY.lose));if(G.score>save.best)save.best=G.score;store();G.cue=how=='win'?[[.2,()=>snd.win()],[1.66,()=>{L._.paper.mark({t:'ناجح',c:'#0b8a5b'});snd.stamp();burst(G.x+.5,2.2,G.z,90,1.1);}],[2.0,()=>burst(G.x-.3,1.9,G.z,90,1.1)],[4.6,result]]:[[.05,()=>snd.paper()],[.65,()=>snd.tick()],[.85,()=>snd.tick()],[1.05,()=>snd.tick()],[1.83,()=>{$('stamp').hidden=false;snd.stamp();buzz([80]);}],[2.2,()=>snd.laugh()],[3.1,()=>snd.laugh()],[4.3,result]];$('hud').hidden=true;}
-function result(){if(!$('over').hidden)return;G.cue=[];const win=G.over=='win',n=seen.size,pc=n?first/n:0;$('stamp').hidden=true;$('over').className='scr'+(win?' win':'');show('over');$('over').scrollTop=0;snd.paper();
+function hurt(o){G.inv=1.6;snd.hit();G.act='hit';G.hitT=.4;if(o){G.items.splice(G.items.indexOf(o),1);o.fly=1;o.mesh.rotation.x=0;G.fly.push({o,vx:(o.x-G.x||rnd(-1,1))*1.2+rnd(-1,1),vy:4.2,vz:-G.sp-2.5,w:rnd(-5,5),t:0});}lose();}
+function finish(how){G.over=how;G.t=0;G.act=how;mode='over';$('ask').hidden=true;$('toast').classList.remove('on');gate.g.visible=false;for(const o of G.items)o.free();G.items=[];L.say(pick(how=='win'?SAY.win:SAY.lose));if(G.score>save.best)save.best=G.score;store();G.cue=how=='win'?[[.2,()=>snd.win()],[1.66,()=>{L._.paper.mark({t:'ناجح',c:'#0b8a5b'});snd.stamp();burst(G.x+.5,2.2,G.z,90,1.1);}],[2.0,()=>burst(G.x-.3,1.9,G.z,90,1.1)],[4.6,result]]:[[.05,()=>snd.paper()],[1.12,()=>{snd.stamp();buzz([80]);}],[1.7,()=>snd.laugh()],[2.9,()=>snd.laugh()],[4.3,result]];$('hud').hidden=true;}
+function result(){if(!$('over').hidden)return;G.cue=[];const win=G.over=='win',n=seen.size,pc=n?first/n:0;$('over').className='scr'+(win?' win':'');show('over');$('over').scrollTop=0;snd.paper();
   $('grade').children[1].textContent=win?first:done;$('grade').children[2].textContent=total;$('oh').textContent=win?(pc>=.9?'ممتاز':pc>=.8?'جيد جدًا':pc>=.7?'جيد':pc>=.6?'مقبول':'نجحت، وراجع أخطاءك'):'راسب، مؤقتًا';
   $('os').textContent=win?(first==total?'كلها صح من أول محاولة.':`${first} من ${total} صح من أول محاولة.`):done?`أتقنت ${done} من ${total}، وهي محفوظة لك.`:'ولا يهمك، جرّب مرة ثانية.';
   $('of').replaceChildren(...[[G.score,'النقاط'],[save.best,'أفضل نتيجة'],[G.pens,'الأقلام']].map(([a,b])=>el('div',{},el('b',{textContent:a}),b)));
@@ -118,11 +118,11 @@ function step(dt){G.t+=dt;confetti(dt);
     else if(mode=='run'&&!G.inv&&d>-.45&&d<.5&&near<(o.kind=='high'?1.25:1.12)&&!((o.kind=='desk'||o.kind=='books')&&G.y>.42)&&!(o.kind=='high'&&G.slide)){hurt(o);if(mode!='run')return;break;}
     if(d>7)o.dead=1;}
   G.items=G.items.filter(o=>o.dead?(o.free(),o.got=o.dead=0,false):true);
-  if(gate.g.visible){gate.g.position.z=gz;gate.a.forEach(a=>{a.f.material.opacity=damp(a.f.material.opacity,a.on?.62:.26,10,dt);a.q.material.opacity=a.on?.9:.25;a.q.material.map.offset.y-=dt*.8;});if(mode!='ask'&&gz-G.z>1.1)gate.g.visible=false;}
+  if(gate.g.visible){gate.g.position.z=gz;gate.a.forEach(a=>{a.f.material.opacity=damp(a.f.material.opacity,a.on?.62:.26,10,dt);a.q.material.opacity=a.on?.9:.25;a.q.material.map.offset.y-=dt*.8;});{const k=mode=='ask'?0:clamp((gz-G.z-.2)/1.2,0,1);gate.g.position.y=-3.3*k*k;if(k>=1){gate.g.visible=false;gate.g.position.y=0;}}}
   if(mode=='run'){if(G.stop!==null){if(G.z-G.stop<.6){G.z=Math.max(G.z,G.stop);finish('win');}return;}
     G.run+=dt;if(G.run<(focus?3.2:11)){while(G.next>G.z-62)spawn();}else if(queue.length&&!G.items.some(o=>o.kind!='pen'&&o.z<G.z+1)&&!G.air&&!G.slide)askQ();}
   else if(mode=='ask'&&(G.z-gz<=.1||left<=0))answer();}
 function draw(dt){if(!live()&&!['over','jeer','why','stop'].includes(mode))return L.frame(dt,{mode:'menu'});
   if(mode=='stop')dt=0;const chase=(HEARTS-Math.max(G.hp,1))/(HEARTS-1);L.frame(dt,{mode:'run',x:G.x,y:G.y,z:G.z,speed:G.sp,act:G.act,u:G.air?clamp(G.air/JUMP,0,1):G.slide?1-G.slide/SLIDE:0,chase,jeer:mode=='jeer'||mode=='why'?G.jeer:0,hide:mode=='ask'&&!rush||G.stop!==null&&!G.over});}
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!window.HOLD){step(dt);draw(dt);}requestAnimationFrame(loop);};
-createLook($('cv'),{base:'look/',ver:4,who,onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;T=l.T;buildGate();document.fonts?.load('60px Lalezar','أبج').then(()=>gate.a.forEach(a=>a.face.redraw())).catch(()=>{});menu();requestAnimationFrame(loop);window.READY=1;window.DBG={step,draw,G,L,act,answer,start,menu,result,lock,finish,gate,get mode(){return mode;},right:()=>1-order.indexOf(B.questions[cur].a),wrong:()=>1-order.findIndex((o,i)=>o!=null&&o!=B.questions[cur].a),set:l=>{G.lane=l;mark();},get left(){return left;},set left(v){left=v;},get queue(){return queue;},get cur(){return cur;},get missed(){return missed;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});
+createLook($('cv'),{base:'look/',ver:5,who,onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;T=l.T;buildGate();document.fonts?.load('60px Lalezar','أبج').then(()=>gate.a.forEach(a=>a.face.redraw())).catch(()=>{});menu();requestAnimationFrame(loop);window.READY=1;window.DBG={step,draw,G,L,act,answer,start,menu,result,lock,finish,gate,get mode(){return mode;},right:()=>1-order.indexOf(B.questions[cur].a),wrong:()=>1-order.findIndex((o,i)=>o!=null&&o!=B.questions[cur].a),set:l=>{G.lane=l;mark();},get left(){return left;},set left(v){left=v;},get queue(){return queue;},get cur(){return cur;},get missed(){return missed;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});
