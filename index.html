@@ -30,12 +30,13 @@ h1,h2{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;line-height:1.
 #ask p{margin:0 0 10px;font-weight:700;font-size:clamp(17px,2.6vw,21px);line-height:1.5;text-align:center;text-wrap:balance}
 #opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #opts button{background:var(--mist);padding:8px 6px;font-size:clamp(14px,2.2vw,17px);line-height:1.4;font-weight:600;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:4px}
-#opts b{font:400 22px/1 Lalezar}
+#opts button{border-top:6px solid var(--c,transparent)}#opts b{font:400 22px/1 Lalezar}
 #opts .me{background:var(--ink);color:#fff}
 #opts .off{visibility:hidden}
 #row{display:flex;align-items:center;gap:12px;margin-top:10px}
 #bar{flex:1;height:8px;border-radius:4px;background:var(--mist);overflow:hidden}#bar i{display:block;height:100%;background:var(--coral);transform-origin:right}
-#rush{background:var(--gold);font-weight:700;padding:6px 18px}
+#sec{font:400 30px/1 Lalezar;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}#ask.low #sec{color:#c9301a}
+#rush{background:var(--gold);font-weight:700;padding:6px 18px}#rush:disabled{opacity:.45;cursor:default}
 .scr{position:fixed;inset:0;z-index:3;display:grid;padding:16px;overflow:auto;touch-action:pan-y}
 #menu{align-content:space-between;justify-items:center;text-align:center;background:linear-gradient(#fbeed6 0,#fbeed600 40%)}
 #menu h1{font-size:clamp(46px,11vw,84px);margin-top:3vh}
@@ -68,13 +69,13 @@ h1,h2{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;line-height:1.
   <button id="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3h3.5v14H5zM11.500 3H15v14h-3.500z"/></svg></button>
 </div>
 <div id="ask" hidden><p id="q" dir="auto"></p><div id="opts"></div>
-  <div id="row"><div id="bar"><i></i></div><button id="rush">انطلق</button></div></div>
+  <div id="row"><b id="sec" role="timer" aria-label="الثواني المتبقية">30</b><div id="bar"><i></i></div><button id="rush">تأكيد الإجابة</button></div></div>
 <div id="toast" aria-live="polite"></div>
 <section id="menu" class="scr"><div><h1>اهرب من الورقة</h1><p class="sub" id="ttl"></p></div>
   <div class="card"><p class="lab">الموضوع</p><div class="chips" id="topics"></div>
   <p class="lab">الإيقاع</p><div class="chips" id="pace"></div>
   <button class="main" id="go" style="width:100%">ابدأ الهروب</button>
-  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. ومن الكمبيوتر استخدم الأسهم.</p></div></section>
+  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. ومن الكمبيوتر استخدم الأسهم. عند السؤال يهدأ الجري ويخلو الممر، ومعك 30 ثانية لتختار مسار إجابتك.</p></div></section>
 <section id="why" class="scr" hidden><div class="card"><h2 id="wh"></h2><p id="wq" dir="auto" style="margin:0"></p><div class="ans" id="wa" dir="auto"></div><p id="wy" dir="auto" style="margin:0"></p><div class="acts"><button class="main" id="cont">أكمل الجري</button></div></div></section>
 <section id="stop" class="scr" hidden><div class="card"><h2>توقف مؤقت</h2><div class="acts"><button class="main" id="res">أكمل</button><button class="alt" id="quit">القائمة</button></div></div></section>
 <section id="over" class="scr" hidden><div class="card"><h2 id="oh"></h2><p id="os" style="margin:0 0 8px"></p><div id="ot"></div><ul id="ol"></ul><div class="acts"><button class="main" id="again"></button><button class="alt" id="home">القائمة</button></div></div></section>

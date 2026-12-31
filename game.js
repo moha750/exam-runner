@@ -1,5 +1,7 @@
 {
-const $ = id => document.getElementById(id), T = THREE, B = window.BANK, L = 2, LET = ['أ', 'ب', 'ج'];
+const $ = id => document.getElementById(id), T = THREE, B = window.BANK, L = 2, LET = ['أ', 'ب', 'ج'], LC = ['#1d8a91', '#ffc93c', '#c94f7c'];
+// وقت السؤال: الركض يهدأ والممر يخلو، والبوابة تصل مع نهاية العداد
+const TIME = 30, SLOW = 3;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY = 'runquiz:' + B.id;
@@ -145,7 +147,8 @@ const gates = [0, 1, 2].map(i => {
   const draw = () => tex(128, 80, (c, w, h) => { c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h); c.fillStyle = '#10333b'; c.font = '66px Lalezar,Tahoma'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LET[i], w / 2, h / 2 + 4); });
   const sg = new T.Mesh(new T.PlaneGeometry(1.5, .85), new T.MeshBasicMaterial({ map: draw() })); sg.position.set(0, 3.3, .18); g.add(sg); document.fonts && document.fonts.load('66px Lalezar', 'أبج').then(() => { sg.material.map = draw(); sg.material.needsUpdate = true; }).catch(() => { });
   const v = new T.Mesh(new T.PlaneGeometry(1.55, 2.75), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .28, depthWrite: false })); v.position.y = 1.38; g.add(v);
-  g.userData = { m, v, sg }; g.visible = false; S.add(g); return g;
+  const f = new T.Mesh(new T.PlaneGeometry(L - .12, TIME * SLOW + 12), new T.MeshBasicMaterial({ color: LC[i], transparent: true, opacity: .45, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.set(0, .02, (TIME * SLOW + 12) / 2); g.add(f);
+  g.userData = { m, v, sg, f }; g.visible = false; S.add(g); return g;
 });
 
 /* ---------- الصوت ---------- */
@@ -155,7 +158,7 @@ const snd = { ok() { [523, 659, 784].forEach((f, i) => beep(f, .18, 'triangle', 
 const icon = () => $('mute').innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M3 8h3l4-4v12l-4-4H3z"/>${mute ? '<path d="M13 8l4 4M17 8l-4 4"/>' : '<path d="M13 7.500a4 4 0 0 1 0 5M15.500 5a8 8 0 0 1 0 10"/>'}</svg>`;
 
 /* ---------- حالة اللعبة ---------- */
-let mode = 'menu', prev = '', topic = -1, focus = true, lane = 0, px = 0, y = 0, vy = 0, slide = 0, ph = 0, gap = 3, gapv = 3, inv = 0, score = 0, combo = 0, runT = 0, nextZ = 0, v = 0, dist = 0, cur = null, order = [], gz = 0, ask = 0, rush = false, shake = 0, freeL = 0;
+let mode = 'menu', prev = '', topic = -1, focus = true, lane = 0, px = 0, y = 0, vy = 0, slide = 0, ph = 0, gap = 3, gapv = 3, inv = 0, score = 0, combo = 0, runT = 0, nextZ = 0, v = 0, dist = 0, cur = null, order = [], gz = 0, rush = false, shake = 0, freeL = 0, left = 0, away = 0, tick = 0;
 let faceT = 0, turn = 0, side = innerWidth < innerHeight ? 1.3 : 1.75;
 let queue = [], total = 0, done = 0, tried = 0, first = 0, missed = new Map(), seen = new Set(), tstat = {};
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -182,17 +185,19 @@ function spawn() {
 }
 function askQ() {
   cur = queue.shift(); const q = B.questions[cur]; order = q.o.length == 2 ? [0, null, 1] : shuffle([0, 1, 2]);
-  mode = 'ask'; rush = false; gz = -78; const chars = q.q.length + q.o.join('').length; ask = Math.min(24, 5 + chars * .07);
-  gates.forEach((g, i) => { g.visible = true; g.position.set((1 - i) * L, 0, gz); g.userData.m.color.set(order[i] == null ? '#8b9a9e' : '#1d8a91'); g.userData.v.material.color.set('#fff'); g.userData.v.material.opacity = order[i] == null ? .9 : .28; g.userData.sg.visible = order[i] != null; });
+  mode = 'ask'; rush = false; gz = -TIME * SLOW - 4; left = tick = TIME; y = vy = slide = 0; clock();
+  gates.forEach((g, i) => { g.visible = true; g.position.set((1 - i) * L, 0, gz); g.userData.m.color.set(order[i] == null ? '#8b9a9e' : LC[i]); g.userData.v.material.color.set('#fff'); g.userData.v.material.opacity = order[i] == null ? .9 : .28; g.userData.sg.visible = g.userData.f.visible = order[i] != null; });
   $('q').textContent = q.q;
-  $('opts').replaceChildren(...order.map((o, i) => { const b = document.createElement('button'); if (o == null) { b.className = 'off'; b.tabIndex = -1; return b; } const l = document.createElement('b'), s = document.createElement('span'); l.textContent = LET[i]; s.textContent = q.o[o]; s.dir = 'auto'; b.append(l, s); b.onclick = () => { lane = 1 - i; mark(); }; return b; }));
+  $('opts').replaceChildren(...order.map((o, i) => { const b = document.createElement('button'); if (o == null) { b.className = 'off'; b.tabIndex = -1; return b; } const l = document.createElement('b'), s = document.createElement('span'); l.textContent = LET[i]; b.style.setProperty('--c', LC[i]); s.textContent = q.o[o]; s.dir = 'auto'; b.append(l, s); b.onclick = () => { lane = 1 - i; mark(); }; return b; }));
   mark(); $('ask').hidden = false;
 }
-const mark = () => { if (mode == 'ask') [...$('opts').children].forEach((b, i) => b.classList.toggle('me', order[i] != null && 1 - i == lane)); };
+const mark = () => { if (mode != 'ask') return; [...$('opts').children].forEach((b, i) => { const on = order[i] != null && 1 - i == lane; b.classList.toggle('me', on); if (order[i] != null) b.setAttribute('aria-pressed', on); gates[i].userData.f.material.opacity = on ? .8 : .3; }); $('rush').disabled = order[1 - lane] == null; };
+const clock = () => { const n = Math.max(0, Math.ceil(left)); $('sec').textContent = n; $('ask').classList.toggle('low', n <= 5); $('bar').firstElementChild.style.transform = `scaleX(${Math.max(0, left / TIME)})`; if (n < tick && n <= 5 && n > 0 && !rush) beep(880, .07, 'triangle', 0, .05); tick = n; };
+const confirm_ = () => { if (mode == 'ask' && order[1 - lane] != null && left < TIME - .8) rush = true; }; // مهلة قصيرة حتى لا تُحسب قفزة متأخرة إجابةً
 function answer() {
   const i = 1 - lane, q = B.questions[cur], ok = order[i] === q.a, right = order.indexOf(q.a); $('ask').hidden = true; tried++;
   const ts = tstat[q.t] = tstat[q.t] || [0, 0], fresh = !seen.has(cur); seen.add(cur); if (fresh) ts[1]++;
-  gates[right].userData.m.color.set('#0b8a5b'); if (!ok) gates[i].userData.m.color.set('#f0492e');
+  gates.forEach(g => g.userData.f.visible = false); gates[right].userData.m.color.set('#0b8a5b'); if (!ok && order[i] != null) gates[i].userData.m.color.set('#f0492e');
   runT = 0; nextZ = -60; mode = 'run';
   if (ok) { done++; combo++; if (fresh) { first++; ts[0]++; } save.ok[cur] = 1; score += 100 * Math.min(combo, 5); gap = Math.min(3, gap + 1); snd.ok(); toast(combo > 1 ? `صحيح ×${Math.min(combo, 5)}` : 'صحيح'); if (!queue.length) { store(); hud(); fin.position.z = -62; fin.visible = true; } }
   else { combo = 0; gap--; missed.set(cur, 1); delete save.ok[cur]; queue.splice(Math.min(3, queue.length), 0, cur); snd.no(); mode = 'why'; $('wh').textContent = gap > 0 ? 'الورقة اقتربت' : 'أمسكتك ورقة الاختبار'; $('wq').textContent = q.q; $('wa').textContent = q.o[q.a]; $('wy').textContent = q.why || ''; $('cont').textContent = gap > 0 ? 'أكمل الجري' : 'النتيجة'; show('why'); $('cont').focus({ preventScroll: true }); }
@@ -211,13 +216,13 @@ function end(win) {
 const act = d => {
   if (mode != 'run' && mode != 'ask') return;
   if (d == 'r' || d == 'l') { const n = Math.max(-1, Math.min(1, lane + (d == 'r' ? 1 : -1))); if (n != lane) { const o = lane; lane = n; if (obs.some(b => b.k == 'train' && b.lane == n && b.g.position.z > -.4 && b.g.position.z - 14 < .4)) { lane = o; if (inv <= 0) hurt(); } mark(); } }
-  else if (mode == 'ask') { if (d == 'u') rush = true; }
+  else if (mode == 'ask') { if (d == 'u') confirm_(); }
   else if (d == 'u') { if (y <= 0) { vy = 9.2; slide = 0; snd.jump(); } } else { slide = .75; if (y > 0) vy = -14; }
 };
 const pauseG = () => { if (mode == 'run' || mode == 'ask') { prev = mode; mode = 'stop'; $('ask').hidden = true; show('stop'); } }, resume = () => { mode = prev; show(''); $('ask').hidden = mode != 'ask'; };
 addEventListener('keydown', e => {
   const d = { ArrowRight: 'r', ArrowLeft: 'l', ArrowUp: 'u', ArrowDown: 'd', KeyD: 'r', KeyA: 'l', KeyW: 'u', KeyS: 'd' }[e.code]; if (d && (mode == 'run' || mode == 'ask')) { e.preventDefault(); if (!e.repeat) act(d); }
-  if (e.code == 'Space' && mode == 'run') { e.preventDefault(); act('u'); } if (e.code == 'Escape' || e.code == 'KeyP') mode == 'stop' ? resume() : pauseG();
+  if (e.code == 'Space' && mode == 'run') { e.preventDefault(); act('u'); } if (e.code == 'Enter' && mode == 'ask' && !e.target.closest?.('button')) { e.preventDefault(); confirm_(); } if (e.code == 'Escape' || e.code == 'KeyP') mode == 'stop' ? resume() : pauseG();
 });
 let sx, sy, sw = false; addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; sw = true; });
 addEventListener('pointermove', e => { if (!sw) return; const a = e.clientX - sx, b = e.clientY - sy; if (Math.max(Math.abs(a), Math.abs(b)) < 26) return; sw = false; act(Math.abs(a) > Math.abs(b) ? (a > 0 ? 'r' : 'l') : (b < 0 ? 'u' : 'd')); });
@@ -225,16 +230,16 @@ for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => sw = f
 document.addEventListener('visibilitychange', () => document.hidden && pauseG());
 $('go').onclick = () => { try { AC = AC || new (window.AudioContext || webkitAudioContext)(); AC.resume(); } catch (e) { } start(); };
 $('cont').onclick = () => { if (gap > 0) { mode = 'run'; show(''); } else end(false); };
-$('res').onclick = resume; $('quit').onclick = $('home').onclick = menu; $('pause').onclick = pauseG; $('rush').onclick = () => rush = true;
+$('res').onclick = resume; $('quit').onclick = $('home').onclick = menu; $('pause').onclick = pauseG; $('rush').onclick = confirm_;
 $('mute').onclick = () => { mute = !mute; try { localStorage.rqMute = +mute; } catch (e) { } icon(); };
 
 /* ---------- الحلقة ---------- */
 const size = () => { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 56; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 function step(dt) {
   const live = mode == 'run' || mode == 'ask' || mode == 'menu';
-  const want = mode == 'ask' ? (rush ? 46 : 78 / ask) : mode == 'menu' ? 9 : Math.min(25, 16 + dist / 260);
+  const want = mode == 'ask' ? (rush ? 46 : Math.max(1, Math.min(6, -gz / Math.max(left, .1)))) : mode == 'menu' ? 9 : Math.min(25, 16 + dist / 260);
   v += (want - v) * Math.min(1, dt * 5); if (!live) return;
-  const d = v * dt; gt.offset.y += d / 4; ph += dt * (7 + Math.min(v, 26) * .42);
+  const d = v * dt; gt.offset.y += d / 4; ph += dt * (mode == 'ask' ? 4.5 + Math.min(v, 26) * .5 : 7 + Math.min(v, 26) * .42);
   for (const g of sides) { g.position.z += d; if (g.position.z > 14) g.position.z -= LEN; }
   if (mode == 'menu') { px += (0 - px) * dt * 5; y = 0; slide = 0; }
   else {
@@ -249,8 +254,8 @@ function step(dt) {
     obs = obs.filter(o => o.dead ? (drop(o), false) : true); nextZ += d;
     for (const g of gates) if (g.visible) { g.position.z += d; if (g.position.z > 9) g.visible = false; }
     if (fin.visible) { fin.position.z += d; if (fin.position.z > -1) end(true); }
-    else if (mode == 'run') { runT += dt; if (runT < (focus ? 3 : 11)) { while (nextZ > -95) spawn(); } else if (queue.length && !obs.some(o => o.k != 'coin' && o.g.position.z - o.len < 1)) askQ(); }
-    else if (mode == 'ask') { gz += d; $('bar').firstElementChild.style.transform = `scaleX(${Math.max(0, -gz / 78)})`; if (gz >= -.2) answer(); }
+    else if (mode == 'run') { runT += dt; if (runT < (focus ? 3 : 11)) { while (nextZ > -95) spawn(); } else if (queue.length && !obs.some(o => o.g.position.z - o.len < 1) && y <= 0) askQ(); }
+    else if (mode == 'ask') { gz += d; if (!rush) { left -= dt; clock(); } if (gz >= -.2 || left <= 0) answer(); }
   }
 }
 function draw(dt) {
@@ -258,7 +263,8 @@ function draw(dt) {
   if (low) { u.b.rotation.x = 1.15; u.b.position.set(0, .05, .1); u.legs.forEach(l => { l.u.rotation.x = .35; l.l.rotation.x = -.1; }); } else u.b.position.z = 0;
   P.visible = !(inv > 0 && mode == 'run' && Math.sin(inv * 30) > .3);
   pose(C, ph * .96 + 1, .9); const m = mode == 'menu', caught = mode == 'over' && gap <= 0;
-  C.position.set(m ? 1.7 : px * .9 + side, 0, m ? 2 : caught ? .7 : Math.max(2.5, 1 + gapv * gapv * .75)); {
+  away += ((mode == 'ask' && !rush ? 1 : 0) - away) * Math.min(1, dt * 3); // الورقة تبتعد أثناء السؤال
+  C.position.set(m ? 1.7 : px * .9 + side, 0, m ? 2 : caught ? .7 : Math.max(2.5, 1 + gapv * gapv * .75) + away * 9); {
     const { arms, b } = C.userData, look = !m && (faceT > 0 || mode == 'why' || mode == 'over'); // تلتفت إليك لترى وجهها
     arms[0].u.rotation.x = 1.5 + Math.sin(ph) * .2; if (look) b.rotation.x = .08;
     turn += ((look ? Math.PI : 0) - turn) * Math.min(1, dt * 9); C.rotation.y = turn;
@@ -270,5 +276,5 @@ function draw(dt) {
 }
 let last = 0; const loop = t => { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); draw(dt); requestAnimationFrame(loop); };
 icon(); menu(); requestAnimationFrame(loop);
-window.__game = { get s() { return { mode, lane, gap, done, total, score, y, gz, queue: queue.length, obs: obs.map(o => [o.k, o.lane, o.g.position.z]) }; }, act, step, right: () => 1 - order.indexOf(B.questions[cur].a), set: l => { lane = l; mark(); }, rush: () => rush = true };
+window.__game = { get s() { return { mode, lane, gap, done, total, score, y, gz, queue: queue.length, obs: obs.map(o => [o.k, o.lane, o.g.position.z]) }; }, act, step, right: () => 1 - order.indexOf(B.questions[cur].a), set: l => { lane = l; mark(); }, rush: () => rush = true, get left() { return left; } };
 }
