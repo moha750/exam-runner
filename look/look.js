@@ -108,7 +108,7 @@ export async function createLook(canvas,{onProgress=()=>{},quality='auto',base='
       world.add(m);o={kind,mesh:m,get x(){return m.position.x},set x(v){m.position.x=v},get y(){return m.position.y},set y(v){m.position.y=v},get z(){return m.position.z},set z(v){m.position.z=v},get ry(){return m.rotation.y},set ry(v){m.rotation.y=v},free(){if(!live.delete(o))return;m.visible=false;p.push(o);}};}
     o.mesh.visible=true;o.mesh.scale.setScalar(kind=='pen'?.78:1);o.mesh.position.set(0,0,0);o.mesh.rotation.set(0,0,0);live.add(o);return o;}
   /* ---- الحالة ---- */
-  let shod=false,shoeT=0;const SHOE=4.5;let t=0,act='',mode='',snap=true,sd=9,sx=.9,st=0,lean=0,px=0,shake=0,turn=0,gone=false,sat=false;const cp=new T.Vector3(),ct=new T.Vector3(),look=new T.Vector3(),aim=new T.Vector3();
+  let shod=true,shoeT=0;const SHOE=4.5;let t=0,act='',mode='',snap=true,sd=9,sx=.9,st=0,lean=0,px=0,shake=0,turn=0,gone=false,sat=false;const cp=new T.Vector3(),ct=new T.Vector3(),look=new T.Vector3(),aim=new T.Vector3();
   const set=(c,n,o)=>c.play(c.has(n)?n:'idle',o);
   async function select(k){await getChar(k);if(k==who)return;ch[who].root.visible=false;who=k;if(mode=='menu')set(ch[k],'right',{fade:.2});snap=true;}
   function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:48;const k=Math.min(.55*dpr/2+.2,.5);RT.setSize(Math.max(128,w*k|0),Math.max(128,h*k|0));cam.userData={w,h};cam.updateProjectionMatrix();}
