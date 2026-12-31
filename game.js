@@ -1,12 +1,12 @@
 /* اللعبة: الجولة والأسئلة والقلوب والشاشات. الشكل في look/look.js، والأسئلة في ملفات questions*.js */
-import {createLook} from './look/look.js?v=3';
+import {createLook} from './look/look.js?v=4';
 const $=id=>document.getElementById(id),BANKS=window.BANKS,LET=['أ','ب','ج'],LC=['#1d8a91','#ffc93c','#c94f7c'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const TIME=30,SLOW=3,HEARTS=3,JUMP=.69,SLIDE=.78,BACK=3; // مدة السؤال، سرعة الجري أثناءه، القلوب، القفزة، الانزلاق، وبعد كم سؤال يرجع الخطأ
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e;};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mem=(k,v)=>{try{if(v===undefined)return localStorage[k];localStorage[k]=v;}catch{}};
 /* كلام الورقة */
-const SAY={near:['قربت منك!','ما ذاكرت هذي؟','سجّلتها عليك','ترجع لك بعد شوي'],last:['باقي لك قلب واحد!','جهّز قلمك'],lose:['نشوفك الدور الثاني','قلت لك ذاكر!','موعدنا الترم الجاي'],win:['غلبتني هالمرة','ذاكرت من وراي؟','طيب، أشوفك بالفاينل']};
+const SAY={near:['قربت منك!','ما ذاكرت هذي؟','سجّلتها عليك'],last:['باقي لك قلب واحد!','جهّز قلمك'],lose:['نشوفك الدور الثاني','قلت لك ذاكر!','موعدنا الترم الجاي'],win:['غلبتني هالمرة','ذاكرت من وراي؟','طيب، أشوفك بالفاينل']};
 /* المادة المختارة: من الرابط (#اسم-البنك)، ثم آخر اختيار، ثم أول مادة. لكل مادة تقدّم محفوظ وحده */
 let B,KEY,save;const subject=b=>{B=b;KEY='runquiz:'+B.id;save={ok:{},best:0};try{save=JSON.parse(localStorage[KEY])||save;}catch{}mem('rqBank',B.id);};
 {let id=location.hash.slice(1);if(!BANKS.some(b=>b.id==id))id=mem('rqBank');subject(BANKS.find(b=>b.id==id)||BANKS[0]);}
@@ -74,9 +74,9 @@ function answer(){const i=1-G.lane,q=B.questions[cur],ok=order[i]===q.a,right=or
   gate.a.forEach((a,k)=>{a.f.visible=a.q.visible=false;if(k==right){a.m.color.set('#0b8a5b');a.v.material.color.set('#0b8a5b');a.v.material.opacity=.35;}else if(k==i)a.m.color.set('#e0432a');});
   G.run=0;G.next=G.z-34;mode='run';
   if(ok){done++;G.combo++;if(fresh){first++;ts[0]++;}save.ok[cur]=1;G.score+=100*Math.min(G.combo,5);snd.ok(G.combo);burst(G.x,1.5,G.z-1.2,60);let sub='';const back=missed.has(cur)&&!fresh;if(G.combo%3==0&&G.hp<HEARTS){G.hp++;sub='رجع لك قلب';snd.heart();hud('back');}else hud();toast(back?'عوّضتها':G.combo>1?`صحيح ×${Math.min(G.combo,5)}`:'صحيح',sub);
-    if(!queue.length)G.stop=L.setFinish(G.z,44);}
+    if(!queue.length)G.stop=L.setFinish(G.z,70);}
   else{G.combo=0;missed.set(cur,1);delete save.ok[cur];queue.splice(Math.min(BACK,queue.length),0,cur);lose();if(G.hp>0){mode='jeer';wait=1.15;G.jeer=.001;L.say(pick(G.hp==1?SAY.last:SAY.near));snd.no();setTimeout(()=>snd.laugh(),260);
-      $('wh').textContent=G.hp==1?'باقي لك قلب واحد':'الورقة اقتربت منك';$('wq').textContent=q.q;$('wa').textContent=q.o[q.a];$('wy').textContent=q.why||'';const n=Math.min(BACK,queue.length-1);$('wr').textContent=n==0?'يرجع لك هذا السؤال الآن':n==1?'يرجع لك هذا السؤال بعد سؤال واحد':n==2?'يرجع لك هذا السؤال بعد سؤالين':`يرجع لك هذا السؤال بعد ${n} أسئلة`;}}
+      $('wh').textContent=G.hp==1?'باقي لك قلب واحد':'الورقة اقتربت منك';$('wq').textContent=q.q;$('wa').textContent=q.o[q.a];$('wy').textContent=q.why||'';}}
   store();}
 function lose(){G.hp--;G.combo=0;hud('lost');$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');buzz(60);if(G.hp<=0)finish('caught');}
 function hurt(o){G.inv=1.6;snd.hit();G.act='hit';G.hitT=.4;if(o){G.items.splice(G.items.indexOf(o),1);G.fly.push({o,vx:(o.x-G.x||rnd(-1,1))*1.2+rnd(-1,1),vy:4.2,vz:-G.sp-2.5,w:rnd(-5,5),t:0});}lose();}
@@ -123,6 +123,6 @@ function step(dt){G.t+=dt;confetti(dt);
     G.run+=dt;if(G.run<(focus?3.2:11)){while(G.next>G.z-62)spawn();}else if(queue.length&&!G.items.some(o=>o.kind!='pen'&&o.z<G.z+1)&&!G.air&&!G.slide)askQ();}
   else if(mode=='ask'&&(G.z-gz<=.1||left<=0))answer();}
 function draw(dt){if(!live()&&!['over','jeer','why','stop'].includes(mode))return L.frame(dt,{mode:'menu'});
-  if(mode=='stop')dt=0;const chase=(HEARTS-Math.max(G.hp,1))/(HEARTS-1);L.frame(dt,{mode:'run',x:G.x,y:G.y,z:G.z,speed:G.sp,act:G.act,u:G.air?clamp(G.air/JUMP,0,1):G.slide?1-G.slide/SLIDE:0,chase,jeer:mode=='jeer'||mode=='why'?G.jeer:0,hide:mode=='ask'&&!rush||G.stop!==null&&!G.over,visible:!(G.inv>0&&!G.over&&(G.inv*12|0)%2)});}
+  if(mode=='stop')dt=0;const chase=(HEARTS-Math.max(G.hp,1))/(HEARTS-1);L.frame(dt,{mode:'run',x:G.x,y:G.y,z:G.z,speed:G.sp,act:G.act,u:G.air?clamp(G.air/JUMP,0,1):G.slide?1-G.slide/SLIDE:0,chase,jeer:mode=='jeer'||mode=='why'?G.jeer:0,hide:mode=='ask'&&!rush||G.stop!==null&&!G.over});}
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!window.HOLD){step(dt);draw(dt);}requestAnimationFrame(loop);};
-createLook($('cv'),{base:'look/',ver:3,who,onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;T=l.T;buildGate();document.fonts?.load('60px Lalezar','أبج').then(()=>gate.a.forEach(a=>a.face.redraw())).catch(()=>{});menu();requestAnimationFrame(loop);window.READY=1;window.DBG={step,draw,G,L,act,answer,start,menu,result,lock,finish,gate,get mode(){return mode;},right:()=>1-order.indexOf(B.questions[cur].a),wrong:()=>1-order.findIndex((o,i)=>o!=null&&o!=B.questions[cur].a),set:l=>{G.lane=l;mark();},get left(){return left;},set left(v){left=v;},get queue(){return queue;},get cur(){return cur;},get missed(){return missed;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});
+createLook($('cv'),{base:'look/',ver:4,who,onProgress:p=>$('pb').style.width=p*94+6+'%'}).then(l=>{L=l;T=l.T;buildGate();document.fonts?.load('60px Lalezar','أبج').then(()=>gate.a.forEach(a=>a.face.redraw())).catch(()=>{});menu();requestAnimationFrame(loop);window.READY=1;window.DBG={step,draw,G,L,act,answer,start,menu,result,lock,finish,gate,get mode(){return mode;},right:()=>1-order.indexOf(B.questions[cur].a),wrong:()=>1-order.findIndex((o,i)=>o!=null&&o!=B.questions[cur].a),set:l=>{G.lane=l;mark();},get left(){return left;},set left(v){left=v;},get queue(){return queue;},get cur(){return cur;},get missed(){return missed;}};}).catch(e=>{console.error(e);$('lerr').textContent='تعذّر تحميل اللعبة. حدّث الصفحة أو جرّب متصفحًا آخر.';});

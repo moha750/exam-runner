@@ -73,7 +73,7 @@ p{margin:0}
 #why{align-content:end;padding-bottom:max(16px,env(safe-area-inset-bottom))}#why .card{margin:0 auto;animation:rise .42s var(--out)}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
 .ans{background:#dff3ea;border-radius:12px;padding:10px 14px;font-weight:700;margin:10px 0}
-.ret{display:inline-flex;margin-top:10px;font-weight:700;background:#fff1c7;border-radius:10px;padding:4px 12px;font-size:14px}
+.by{font-size:13px;font-weight:600;line-height:1.5;margin-top:8px;color:#33545b;text-align:center}
 #wide{backdrop-filter:blur(3px);background:#10333b66}
 
 /* ورقة النتيجة */

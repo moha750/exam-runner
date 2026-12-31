@@ -30,7 +30,7 @@ function face(g,w,h,f,stamp){
   if(m=='teeth'||m=='laugh'){const o=f.open,L=m=='laugh'?56:74,top=m=='laugh'?296:302,bot=mix(360,456,o);
     g.fillStyle=K;g.beginPath();g.moveTo(L,top);g.quadraticCurveTo(cx,top-(m=='laugh'?-10:18),w-L,top);g.quadraticCurveTo(w-L-4,bot-4,cx,bot);g.quadraticCurveTo(L+4,bot-4,L,top);g.fill();
     g.save();g.clip();if(m=='laugh'){g.fillStyle='#e8553f';g.beginPath();g.ellipse(cx,bot+4,92,54*o+14,0,0,7);g.fill();}
-    g.fillStyle=PAP;const n=7,wd=(w-L*2-16)/n;for(let i=0;i<n;i++){const x=L+8+i*wd,y=top+(m=='laugh'?sin((i+.5)/n*PI)*4-6:-sin((i+.5)/n*PI)*8);g.beginPath();g.moveTo(x,y);g.lineTo(x+wd-.5,y);g.lineTo(x+wd/2,y+(i%2?58:50)*mix(.6,1,o));g.fill();}g.restore();}
+    /* الأسنان تتبع خط الشفة وتبدأ من فوقه فلا يظهر بينهما فراغ */g.fillStyle=PAP;const n=7,wd=(w-L*2-10)/n,bow=m=='laugh'?-5:9,len=(bot-top)*(m=='laugh'?.36:.40);for(let i=0;i<n;i++){const x=L+5+i*wd,lip=u=>top-bow*4*u*(1-u),y0=lip(i/n),y1=lip((i+1)/n),k=.74+.26*sin((i+.5)/n*PI);g.beginPath();g.moveTo(x,y0-14);g.lineTo(x+wd,y1-14);g.lineTo(x+wd,y1+3);g.lineTo(x+wd/2,(y0+y1)/2+len*k);g.lineTo(x,y0+3);g.fill();}g.restore();}
   else if(m=='smirk'){g.lineWidth=15;g.strokeStyle=K;g.beginPath();g.moveTo(112,352);g.quadraticCurveTo(cx+20,400,w-88,318);g.stroke();g.fillStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(w-150,357);g.lineTo(w-128,395);g.lineTo(w-112,340);g.closePath();g.fill();g.stroke();}
   else if(m=='o'){g.fillStyle=K;g.beginPath();g.ellipse(cx,372,50,66,0,0,7);g.fill();g.fillStyle='#e8553f';g.beginPath();g.ellipse(cx,410,30,20,0,0,7);g.fill();}
   else if(m=='frown'){g.lineWidth=16;g.strokeStyle=K;g.beginPath();g.moveTo(98,398);g.quadraticCurveTo(cx-40,322,cx,350);g.quadraticCurveTo(cx+44,322,w-98,398);g.stroke();}
@@ -88,16 +88,16 @@ export class Paper{
     if(act=='run'){this.ph+=dt*(4.6+Math.max(sp,3)*.72);const f=this.ph,amp=.42;for(const i of[0,1]){const a=f+i*PI;F[i].set((i?1:-1)*.2,Math.max(0,sin(a))*.34,cos(a)*amp);R[i]=sin(a)>0?.75*sin(a)+(cos(a)>.5?-.4:0):0;}
       p.by=Math.abs(sin(f))*.07;p.squash=.22*Math.pow(Math.abs(cos(f)),6);p.lean=.62;p.flut=.75;p.curl=.62;p.twist=sin(f)*.16;p.roll=sin(f)*.035;
       const reach=s.near||0;A[0].set(-.42-.08*sin(f),1.32+sin(f*2)*.05+reach*.1,.62+reach*.32+sin(f)*.09);A[1].set(.72+sin(f)*.05,1.62+sin(f*2+1)*.10,.30-sin(f)*.12);this.hr[0].set(1.25,0,.15);this.hr[1].set(.5,0,-.35);this.grip[0]=.1+.4*(.5+.5*sin(f*2));hk=22;
-      if(s.jeer){talk('laugh','laugh2',9);p.belly=.3*sin(t*24);}else this.look(((t*.55)%1)<.12?'growl':'angry');}
+      if(s.jeer){talk('laugh','laugh2',5);p.belly=.25*sin(t*15);}else this.look((t%5)<1?'growl':'angry');}
     else if(act=='idle'){for(const i of[0,1]){F[i].set((i?1:-1)*.24,0,0);R[i]=0;}const w=sin(t*2.1);p.lean=-.18+w*.05;p.flut=.10;p.curl=.18+.05*w;p.squash=.03+.03*w;p.twist=sin(t*.9)*.12;p.roll=sin(t*.9)*.03;if((t*1.4%1)<.5)F[0].y=0,R[0]=-.35*Math.max(0,sin((t*1.4%1)*PI*4));
-      A[0].set(-.30,.74,.36);A[1].set(.30,.80+.12*Math.max(0,sin(t*5)),.40);this.hr[0].set(1.2,0,-1.1);this.hr[1].set(.9,0,.9);this.grip[0]=.35;this.look((t%5)<.5?'growl':(t%9)>7.2?'smug':'angry');}
+      A[0].set(-.30,.74,.36);A[1].set(.30,.80+.12*Math.max(0,sin(t*5)),.40);this.hr[0].set(1.2,0,-1.1);this.hr[1].set(.9,0,.9);this.grip[0]=.35;this.look((t%10)>8?'smug':'angry');}
     else if(act=='caught'){ // يقفز، ينقر الكتف، يختم الشاشة، ثم يضحك
       const land=.42;for(const i of[0,1]){F[i].set((i?1:-1)*.25,0,0);R[i]=0;}p.lean=-.1;p.flut=.12;p.curl=.2;
       if(st<land){p.squash=-.28;p.lean=.5;F[0].set(-.3,.05,.18);F[1].set(.3,.12,-.12);A[0].set(-.72,1.75,.3);A[1].set(.72,1.75,.3);this.look('angry');fk=30;}
       else if(st<1.25){p.squash=.5*Math.exp(-(st-land)*9);this.look('smug');const c=(st-.62)/.2,tp=c>0&&c<3?Math.abs(sin(c*PI)):0;A[0].set(-.80-.12*tp,1.28,.12);this.hr[0].set(0,0,1.35);this.grip[0]=.85;A[1].set(.62,.95,-.25);p.twist=-.22;}
       else if(st<1.78){this.pen.visible=false;this.stamp.visible=true;this.look('angry');const c=ss(st,1.25,1.5);A[1].set(.62,1.35+.85*c,.05-.30*c);this.hr[1].set(-.5*c,0,-.25);A[0].set(-.66,1.1,.2);p.lean=-.55*c;p.twist=.45*c;p.squash=-.12*c;}
       else if(st<2.12){this.pen.visible=false;this.stamp.visible=true;this.look('growl');A[1].copy(s.aim||A[1].set(-.2,1.5,2.2));this.hr[1].set(1.57,0,0);p.lean=.75;p.twist=-.3;hk=34;k=26;p.belly=.4;}
-      else{this.pen.visible=false;this.stamp.visible=st<2.5;talk('laugh','laugh2',8);const h=Math.abs(sin(t*11));p.lean=-.42-.1*h;p.squash=.16*h;p.belly=-.8+.3*h;p.by=.03*h;p.curl=.55*h;A[0].set(-.86,1.30+.05*h,.30);this.hr[0].set(.35,0,1.25);this.grip[0]=.5;A[1].set(.16,.86,.36);this.hr[1].set(.3,0,1.2);this.grip[1]=st<2.5?1:.3;F[1].y=.05*h;R[1]=-.25*h;}}
+      else{this.pen.visible=false;this.stamp.visible=st<2.5;talk('laugh','laugh2',5);const h=Math.abs(sin(t*8));p.lean=-.42-.1*h;p.squash=.16*h;p.belly=-.8+.3*h;p.by=.03*h;p.curl=.55*h;A[0].set(-.86,1.30+.05*h,.30);this.hr[0].set(.35,0,1.25);this.grip[0]=.5;A[1].set(.16,.86,.36);this.hr[1].set(.3,0,1.2);this.grip[1]=st<2.5?1:.3;F[1].y=.05*h;R[1]=-.25*h;}}
     else if(act=='win'){ // يصل متعبًا، يُختم عليه «ناجح»، فينكمش
       const go=s.moving;if(go){this.ph+=dt*12;const f=this.ph;for(const i of[0,1]){const a=f+i*PI;F[i].set((i?1:-1)*.2,Math.max(0,sin(a))*.26,cos(a)*.3);R[i]=sin(a)*.5;}p.lean=.5;p.flut=.5;A[0].set(-.6,1.0,.4);A[1].set(.6,1.0,.4);this.look('growl');}
       else{for(const i of[0,1]){F[i].set((i?1:-1)*.26,0,0);R[i]=0;}p.flut=.05;this.pen.visible=st<1.6;

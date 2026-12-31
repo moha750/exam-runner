@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>اهرب من الورقة</title>
-<meta name="claude:search" content="An Arabic 3D endless runner study game. A student, man or woman, with a backpack runs down a sunny university corridor away from a giant exam paper with an angry face, jumping desks and books, sliding under signs, and answers questions by choosing one of three coloured lanes. Three hearts, missed questions come back, and a stamp scene at the end. Quiz game, revision game, chase game.">
+<meta name="claude:search" content="An Arabic 3D endless runner study game. A student, man or woman, with a backpack runs down a sunny university corridor away from a giant exam paper with an angry face, jumping desks and books, sliding under signs, and answers questions by choosing one of three coloured lanes. The student wears a thobe and ghutra, or a long skirt and shirt. Three hearts, and a stamp scene at the end. Quiz game, revision game, chase game.">
 <meta name="description" content="لعبة مراجعة: اهرب من ورقة الاختبار في ممر الجامعة وجاوب عن أسئلة المادة.">
 <meta property="og:title" content="اهرب من الورقة">
 <meta property="og:description" content="اهرب من ورقة الاختبار في ممر الجامعة، وراجع فنون الدعاية والإعلان أو الفيلم الوثائقي.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <canvas id="cv" aria-label="مطاردة في ممر الجامعة"></canvas><div id="flash"></div>
 <div id="hud" hidden>
@@ -22,15 +22,15 @@
   <div class="card"><div class="pick" id="who"><button data-w="m">طالب</button><button data-w="f">طالبة</button></div>
   <button class="line" id="open"><b id="ttl"></b><span class="v"><span id="tsub"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
   <button class="main" id="go">ابدأ الهروب</button>
-  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. لك 3 قلوب، والسؤال الذي تخطئ فيه يرجع لك.</p></div></section>
+  <p class="how">اسحب يمينًا ويسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانزلاق. لك 3 قلوب.</p><p class="by">تصميم وتطوير: محمد المطر</p></div></section>
 <section id="wide" class="scr" hidden><div class="card"><h2>وش تراجع؟</h2><p class="lab" style="margin-top:0">المادة</p><div class="chips" id="subj"></div>
   <p class="lab">الموضوع</p><div class="chips" id="topics"></div><p class="lab">الإيقاع</p><div class="chips" id="pace"></div>
   <div class="acts"><button class="main" id="close">تم</button></div></div></section>
-<section id="why" class="scr" hidden><div class="card"><h2 id="wh"></h2><p id="wq" dir="auto"></p><div class="ans" id="wa" dir="auto"></div><p id="wy" dir="auto"></p><span class="ret" id="wr"></span><div class="acts"><button class="main" id="cont">أكمل الهروب</button></div></div></section>
+<section id="why" class="scr" hidden><div class="card"><h2 id="wh"></h2><p id="wq" dir="auto"></p><div class="ans" id="wa" dir="auto"></div><p id="wy" dir="auto"></p><div class="acts"><button class="main" id="cont">أكمل الهروب</button></div></div></section>
 <section id="stop" class="scr" hidden><div class="card"><h2>توقف مؤقت</h2><p>الورقة تنتظرك.</p><div class="acts"><button class="main" id="res">أكمل الهروب</button><button class="alt" id="mute" aria-pressed="false"></button><button class="alt" id="quit">القائمة</button></div></div></section>
-<section id="over" class="scr" hidden><div class="card"><div id="grade"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M64 6C22 4 4 28 6 54c2 30 30 44 60 42 34-2 52-24 48-50C110 18 84 4 48 12"/></svg><span></span><small></small></div><h2 id="oh"></h2><p id="os"></p><div class="facts" id="of"></div><details id="om"><summary></summary><ul id="ol"></ul></details><details id="ox"><summary>نتيجتك في كل موضوع</summary><div id="ot"></div></details><div class="acts"><button class="main" id="again"></button><button class="alt" id="fix"></button><button class="alt" id="home">القائمة</button></div></div></section>
+<section id="over" class="scr" hidden><div class="card"><div id="grade"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M64 6C22 4 4 28 6 54c2 30 30 44 60 42 34-2 52-24 48-50C110 18 84 4 48 12"/></svg><span></span><small></small></div><h2 id="oh"></h2><p id="os"></p><div class="facts" id="of"></div><details id="om"><summary></summary><ul id="ol"></ul></details><details id="ox"><summary>نتيجتك في كل موضوع</summary><div id="ot"></div></details><div class="acts"><button class="main" id="again"></button><button class="alt" id="fix"></button><button class="alt" id="home">القائمة</button></div><p class="by">تصميم وتطوير: محمد المطر</p></div></section>
 <section id="load" class="scr"><h1>اهرب من الورقة</h1><div class="track"><i id="pb"></i></div><p id="lerr" role="status">الورقة تلبس جزمتها…</p></section>
-<script src="questions-propaganda.js?v=3"></script>
-<script src="questions.js?v=3"></script>
-<script type="module" src="game.js?v=3"></script>
+<script src="questions-propaganda.js?v=4"></script>
+<script src="questions.js?v=4"></script>
+<script type="module" src="game.js?v=4"></script>
 </body></html>
