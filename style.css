@@ -97,8 +97,8 @@ ul{list-style:none;padding:0;margin:0}li{padding:10px 0;border-top:1px solid var
 #flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(#0000 45%,#e0432a99)}#flash.on{animation:fl .7s}@keyframes fl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 /* ختم راسب */
 #stamp{position:fixed;inset:44% 0 0;z-index:2;display:grid;place-items:center;pointer-events:none}
-#stamp div{font:400 min(31vw,190px)/1 Lalezar;color:#d32f1c;border:min(3vw,18px) solid;border-radius:min(6vw,34px);padding:.06em .28em .0em;transform:rotate(-13deg);filter:url(#inkf);opacity:.94;animation:st .16s ease-in}
-@keyframes st{from{transform:rotate(-13deg) scale(2.3);opacity:0}}
+#stamp img{width:min(84vw,520px);transform:rotate(-12deg);opacity:.95;animation:st .16s ease-in}
+@keyframes st{from{transform:rotate(-12deg) scale(2.3);opacity:0}}
 #load{background:#f7ead0;z-index:5;place-content:center;justify-items:center;text-align:center;gap:14px}#load h1{font-size:54px}#load .track{width:220px;height:10px;border-radius:5px;background:#fff;overflow:hidden}#load .track i{display:block;height:100%;width:6%;background:var(--coral);transition:width .3s}
 @media(max-width:400px){#hud{gap:5px;padding-inline:8px}.chip{padding:6px 9px;font-size:14px}#hp{gap:3px}#hp svg{width:21px}}
 @media(orientation:landscape) and (min-width:700px){#menu{justify-items:end;align-content:center;padding-inline:5vw;gap:14px}#menu .top{width:min(100%,480px)}#why{justify-items:end;align-content:center;padding-inline:4vw}#why .card{margin:0}}

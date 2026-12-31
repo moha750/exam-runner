@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <canvas id="cv" aria-label="مطاردة في ممر الجامعة"></canvas><div id="flash"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.500" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="a"/><feDisplacementMap in="a" in2="n" scale="5"/></filter></svg>
 <div id="hud" hidden>
   <div class="chip" id="hp" role="img"></div>
   <div class="chip" id="prog"><i></i><span></span></div>
@@ -18,7 +17,7 @@
 </div>
 <div id="ask" hidden><span id="again2" hidden>فرصة ثانية</span><p id="q" dir="auto"></p><div id="opts"></div>
   <div id="row"><b id="sec" role="timer" aria-label="الثواني المتبقية">30</b><div id="bar"><i></i></div><button id="rush">تأكيد الإجابة</button></div></div>
-<div id="toast" aria-live="polite"></div><div id="stamp" hidden><div>راسب</div></div>
+<div id="toast" aria-live="polite"></div><div id="stamp" hidden><img src="look/stamp.webp" alt="راسب"></div>
 <section id="menu" class="scr" hidden><div class="top"><h1>اهرب من الورقة</h1></div>
   <div class="card"><div class="pick" id="who"><button data-w="m">طالب</button><button data-w="f">طالبة</button></div>
   <button class="line" id="open"><b id="ttl"></b><span class="v"><span id="tsub"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
